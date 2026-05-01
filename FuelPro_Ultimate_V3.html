@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FuelPro Ultimate - V3 | نظام إدارة محطات الوقود</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --diesel: #FDB715;
+            --benzine-91: #27AE60;
+            --benzine-95: #E74C3C;
+            --primary: #1A3A52;
+            --secondary: #2C5AA0;
+            --accent: #FF6B6B;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --light: #ECF0F1;
+            --dark: #2C3E50;
+            --text-primary: #2C3E50;
+            --text-secondary: #7F8C8D;
+            --bg-light: #F8F9FA;
+            --border-color: #E0E0E0;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+            --nav-height: 70px;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        body {
+            padding-bottom: var(--nav-height);
+        }
+
+        /* NAVIGATION BAR - FIXED AT BOTTOM */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            height: var(--nav-height);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            flex-wrap: wrap;
+            overflow-x: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 11px;
+            font-weight: 600;
+            flex: 0 0 auto;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* MAIN CONTENT */
+        .main-container {
+            display: flex;
+            width: 100%;
+            min-height: calc(100vh - var(--nav-height));
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(44, 90, 160, 0.1);
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border-right: 5px solid var(--secondary);
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 10px;
+        }
+
+        /* FUEL TYPE COLOR BARS */
+        .fuel-bar {
+            display: flex;
+            gap: 0;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 8px;
+            width: 100%;
+        }
+
+        .fuel-bar-diesel {
+            background: var(--diesel);
+            flex: 1;
+        }
+
+        .fuel-bar-91 {
+            background: var(--benzine-91);
+            flex: 1;
+        }
+
+        .fuel-bar-95 {
+            background: var(--benzine-95);
+            flex: 1;
+        }
+
+        /* DASHBOARD STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--secondary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-box.diesel {
+            border-top-color: var(--diesel);
+        }
+
+        .stat-box.diesel .stat-value {
+            color: var(--diesel);
+        }
+
+        .stat-box.benzine-91 {
+            border-top-color: var(--benzine-91);
+        }
+
+        .stat-box.benzine-91 .stat-value {
+            color: var(--benzine-91);
+        }
+
+        .stat-box.benzine-95 {
+            border-top-color: var(--benzine-95);
+        }
+
+        .stat-box.benzine-95 .stat-value {
+            color: var(--benzine-95);
+        }
+
+        /* SHIFT CARDS */
+        .shift-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+            border-right: 5px solid var(--secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .shift-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .shift-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .shift-name {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .shift-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .shift-hijri {
+            font-size: 11px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .shift-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .shift-detail {
+            background: var(--light);
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .shift-detail-label {
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .shift-detail-value {
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 3px;
+        }
+
+        /* ALERTS */
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-danger {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .alert-warning {
+            background: rgba(243, 156, 18, 0.1);
+            border-left: 4px solid var(--warning);
+            color: var(--warning);
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        /* BLINKING RED ALERT */
+        .blink-alert {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% {
+                opacity: 1;
+            }
+            51%, 100% {
+                opacity: 0.3;
+            }
+        }
+
+        /* TABLES */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        thead {
+            background: var(--light);
+        }
+
+        th {
+            padding: 12px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: var(--bg-light);
+        }
+
+        /* UTILITY CLASSES */
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 20px 0 15px 0;
+            color: var(--primary);
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--light);
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .shift-details {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-item {
+                font-size: 10px;
+                min-width: 50px;
+                padding: 6px 8px;
+            }
+
+            .nav-icon {
+                font-size: 18px;
+            }
+        }
+
+        /* SETUP WIZARD STYLES */
+        .wizard-step {
+            display: none;
+        }
+
+        .wizard-step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .wizard-progress {
+            width: 100%;
+            height: 6px;
+            background: var(--light);
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .wizard-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .wizard-nav {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .wizard-nav .btn {
+            flex: 1;
+        }
+
+        /* PDF EXPORT HELPER */
+        @media print {
+            .bottom-nav,
+            .no-print {
+                display: none;
+            }
+
+            body {
+                padding-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SETUP WIZARD MODAL -->
+<div class="modal" id="setupModal">
+    <div class="modal-content">
+        <div class="wizard-progress">
+            <div class="wizard-progress-bar" id="wizardProgress"></div>
+        </div>
+
+        <!-- STEP 1: OWNER ACCOUNT -->
+        <div class="wizard-step active" id="step1">
+            <div class="modal-header">إنشاء حساب المالك</div>
+            <form id="ownerForm">
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="ownerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="ownerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>تأكيد كلمة المرور</label>
+                    <input type="password" id="ownerPasswordConfirm" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary w-full" onclick="nextStep(1)">التالي</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 2: SHIFTS SETUP -->
+        <div class="wizard-step" id="step2">
+            <div class="modal-header">إعدادات الورديات</div>
+            <form id="shiftsForm">
+                <div id="shiftsContainer"></div>
+                <button type="button" class="btn btn-secondary w-full" onclick="addShift()" style="margin-top: 15px;">+ إضافة وردية</button>
+                <div class="btn-group" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(2)">السابق</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(2)">التالي</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 3: PUMPS & FUEL TYPES -->
+        <div class="wizard-step" id="step3">
+            <div class="modal-header">الطلمبات وأنواع الوقود</div>
+            <form id="pumpsFuelForm">
+                <div class="form-group">
+                    <label>عدد الطلمبات</label>
+                    <input type="number" id="pumpCount" min="1" required>
+                </div>
+                <div id="pumpsContainer"></div>
+                <div class="form-group">
+                    <label>العداد الافتتاحي (لتر)</label>
+                    <input type="number" id="initialCounter" min="0" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(3)">السابق</button>
+                    <button type="button" class="btn btn-primary" onclick="nextStep(3)">التالي</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- STEP 4: FUEL PRICES -->
+        <div class="wizard-step" id="step4">
+            <div class="modal-header">أسعار الوقود</div>
+            <form id="pricesForm">
+                <div class="form-group">
+                    <label>سعر الديزل (لتر)</label>
+                    <input type="number" id="dieselPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>سعر البنزين 91 (لتر)</label>
+                    <input type="number" id="benzine91Price" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>سعر البنزين 95 (لتر)</label>
+                    <input type="number" id="benzine95Price" step="0.01" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="prevStep(4)">السابق</button>
+                    <button type="button" class="btn btn-primary" onclick="completeSetup()">إنهاء الإعداد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+    <div class="modal-content">
+        <div class="modal-header">تسجيل الدخول</div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+            <button type="button" class="btn btn-primary w-full" onclick="handleLogin()">دخول</button>
+        </form>
+    </div>
+</div>
+
+<!-- SHIFT ENTRY MODAL -->
+<div class="modal" id="shiftEntryModal">
+    <div class="modal-content">
+        <div class="modal-header">بدء وردية جديدة</div>
+        <form id="shiftEntryForm">
+            <div class="form-group">
+                <label>التاريخ</label>
+                <input type="date" id="shiftDate" required>
+            </div>
+            <div class="form-group">
+                <label>اختر الوردية</label>
+                <select id="shiftSelect" required></select>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('shiftEntryModal')">إلغاء</button>
+                <button type="button" class="btn btn-primary" onclick="startShift()">بدء الوردية</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- COUNTER ENTRY MODAL -->
+<div class="modal" id="counterEntryModal">
+    <div class="modal-content">
+        <div class="modal-header">إدخال العدادات</div>
+        <form id="counterForm">
+            <div id="counterFields"></div>
+            <div class="form-group">
+                <label>إجمالي شبكة</label>
+                <input type="number" id="gridTotal" step="0.01" value="0">
+            </div>
+            <div class="form-group">
+                <label>إجمالي فواتير</label>
+                <input type="number" id="invoiceTotal" step="0.01" value="0">
+            </div>
+            <div class="form-group">
+                <label>مبالغ موردة</label>
+                <input type="number" id="refundedAmount" step="0.01" value="0">
+            </div>
+            <div class="form-group">
+                <label>النقدي (يحسب تلقائياً)</label>
+                <input type="number" id="cashAmount" step="0.01" readonly>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('counterEntryModal')">إلغاء</button>
+                <button type="button" class="btn btn-success" onclick="saveShiftData()">حفظ الوردية</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MAIN APPLICATION -->
+<div class="main-container">
+    <!-- HOME PAGE -->
+    <div class="page active" id="homePage">
+        <div class="section-title">🏠 الصفحة الرئيسية</div>
+        <div class="fuel-bar">
+            <div class="fuel-bar-diesel"></div>
+            <div class="fuel-bar-91"></div>
+            <div class="fuel-bar-95"></div>
+        </div>
+        <div id="homeContent"></div>
+    </div>
+
+    <!-- INPUT PAGE -->
+    <div class="page" id="inputPage">
+        <div class="section-title">📝 إدخال البيانات</div>
+        <div class="card">
+            <div class="card-header">إضافة وردية جديدة</div>
+            <button class="btn btn-primary w-full" onclick="openShiftEntryModal()">+ بدء وردية جديدة</button>
+        </div>
+        <div id="inputContent"></div>
+    </div>
+
+    <!-- COUNTERS PAGE -->
+    <div class="page" id="countersPage">
+        <div class="section-title">📊 سجل العدادات</div>
+        <div class="fuel-bar">
+            <div class="fuel-bar-diesel"></div>
+            <div class="fuel-bar-91"></div>
+            <div class="fuel-bar-95"></div>
+        </div>
+        <div id="countersContent"></div>
+    </div>
+
+    <!-- LOG PAGE -->
+    <div class="page" id="logPage">
+        <div class="section-title">📋 سجل الورديات</div>
+        <div class="fuel-bar">
+            <div class="fuel-bar-diesel"></div>
+            <div class="fuel-bar-91"></div>
+            <div class="fuel-bar-95"></div>
+        </div>
+        <div id="logContent"></div>
+    </div>
+
+    <!-- INVENTORY PAGE -->
+    <div class="page" id="inventoryPage">
+        <div class="section-title">📦 المخزون</div>
+        <div class="fuel-bar">
+            <div class="fuel-bar-diesel"></div>
+            <div class="fuel-bar-91"></div>
+            <div class="fuel-bar-95"></div>
+        </div>
+        <div id="inventoryContent"></div>
+    </div>
+
+    <!-- REALTIME PAGE -->
+    <div class="page" id="realtimePage">
+        <div class="section-title">⚡ الحساب اللحظي</div>
+        <div class="fuel-bar">
+            <div class="fuel-bar-diesel"></div>
+            <div class="fuel-bar-91"></div>
+            <div class="fuel-bar-95"></div>
+        </div>
+        <div id="realtimeContent"></div>
+    </div>
+
+    <!-- SUPPLY PAGE -->
+    <div class="page" id="supplyPage">
+        <div class="section-title">🚚 التوريد</div>
+        <div class="fuel-bar">
+            <div class="fuel-bar-diesel"></div>
+            <div class="fuel-bar-91"></div>
+            <div class="fuel-bar-95"></div>
+        </div>
+        <div id="supplyContent"></div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="reportsPage">
+        <div class="section-title">📈 التقارير</div>
+        <div id="reportsContent"></div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="settingsPage">
+        <div class="section-title">⚙️ الإعدادات</div>
+        <div id="settingsContent"></div>
+    </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<div class="bottom-nav">
+    <div class="nav-item active" onclick="showPage('homePage')">
+        <div class="nav-icon">🏠</div>
+        <div>الرئيسية</div>
+    </div>
+    <div class="nav-item" onclick="openShiftEntryModal(); showPage('inputPage')">
+        <div class="nav-icon">📝</div>
+        <div>الإدخال</div>
+    </div>
+    <div class="nav-item" onclick="showPage('countersPage')">
+        <div class="nav-icon">📊</div>
+        <div>العدادات</div>
+    </div>
+    <div class="nav-item" onclick="showPage('logPage')">
+        <div class="nav-icon">📋</div>
+        <div>السجل</div>
+    </div>
+    <div class="nav-item" onclick="showPage('inventoryPage')">
+        <div class="nav-icon">📦</div>
+        <div>المخزون</div>
+    </div>
+    <div class="nav-item" onclick="showPage('realtimePage')">
+        <div class="nav-icon">⚡</div>
+        <div>اللحظي</div>
+    </div>
+    <div class="nav-item" onclick="showPage('supplyPage')">
+        <div class="nav-icon">🚚</div>
+        <div>التوريد</div>
+    </div>
+    <div class="nav-item" onclick="showPage('reportsPage')">
+        <div class="nav-icon">📈</div>
+        <div>التقارير</div>
+    </div>
+    <div class="nav-item" onclick="showPage('settingsPage')">
+        <div class="nav-icon">⚙️</div>
+        <div>الإعدادات</div>
+    </div>
+</div>
+
+<script>
+    // ============= GLOBAL STATE =============
+    let appState = {
+        user: null,
+        shifts: [],
+        settings: {
+            owner: null,
+            shiftTypes: [],
+            pumps: [],
+            initialCounter: 0,
+            fuelPrices: {
+                diesel: 0,
+                benzine91: 0,
+                benzine95: 0
+            }
+        },
+        currentShift: null,
+        supplies: [],
+        counters: []
+    };
+
+    // ============= INITIALIZATION =============
+    function initApp() {
+        loadFromStorage();
+        
+        if (!appState.settings.owner) {
+            openModal('setupModal');
+        } else if (!appState.user) {
+            openModal('loginModal');
+        } else {
+            updateAllPages();
+        }
+
+        // Set today's date in shift entry
+        const today = new Date().toISOString().split('T')[0];
+        if (document.getElementById('shiftDate')) {
+            document.getElementById('shiftDate').value = today;
+        }
+    }
+
+    // ============= STORAGE MANAGEMENT =============
+    function saveToStorage() {
+        localStorage.setItem('fuelProAppState', JSON.stringify(appState));
+    }
+
+    function loadFromStorage() {
+        const stored = localStorage.getItem('fuelProAppState');
+        if (stored) {
+            appState = JSON.parse(stored);
+        }
+    }
+
+    function factoryReset() {
+        if (confirm('⚠️ هل أنت متأكد؟ سيؤدي هذا إلى حذف جميع البيانات!')) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    // ============= MODAL MANAGEMENT =============
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    // ============= SETUP WIZARD =============
+    function nextStep(step) {
+        // Validate current step
+        if (step === 1) {
+            const email = document.getElementById('ownerEmail').value;
+            const pwd = document.getElementById('ownerPassword').value;
+            const pwdConfirm = document.getElementById('ownerPasswordConfirm').value;
+            
+            if (!email || !pwd || !pwdConfirm) {
+                alert('الرجاء ملء جميع الحقول');
+                return;
+            }
+            if (pwd !== pwdConfirm) {
+                alert('كلمات المرور غير متطابقة');
+                return;
+            }
+            appState.settings.owner = { email, password: pwd };
+        }
+
+        // Show next step
+        document.querySelector(`#step${step}`).classList.remove('active');
+        document.querySelector(`#step${step + 1}`).classList.add('active');
+        
+        updateWizardProgress((step) / 4 * 100);
+    }
+
+    function prevStep(step) {
+        document.querySelector(`#step${step}`).classList.remove('active');
+        document.querySelector(`#step${step - 1}`).classList.add('active');
+        
+        updateWizardProgress((step - 2) / 4 * 100);
+    }
+
+    function updateWizardProgress(percent) {
+        document.getElementById('wizardProgress').style.width = percent + '%';
+    }
+
+    function addShift() {
+        const container = document.getElementById('shiftsContainer');
+        const index = container.children.length;
+        const shiftHTML = `
+            <div class="form-group" style="background: var(--light); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <label>اسم الوردية ${index + 1}</label>
+                <input type="text" class="shift-name-input" placeholder="مثال: الصباح">
+                <label style="margin-top: 10px; display: block;">وقت البداية</label>
+                <input type="time" class="shift-start-time">
+                <label style="margin-top: 10px; display: block;">وقت النهاية</label>
+                <input type="time" class="shift-end-time">
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', shiftHTML);
+    }
+
+    function collectShifts() {
+        const shifts = [];
+        document.querySelectorAll('.shift-name-input').forEach((input, idx) => {
+            const startTime = input.parentElement.querySelector('.shift-start-time').value;
+            const endTime = input.parentElement.querySelector('.shift-end-time').value;
+            shifts.push({
+                name: input.value,
+                startTime: startTime,
+                endTime: endTime
+            });
+        });
+        return shifts;
+    }
+
+    function nextStep(step) {
+        if (step === 1) {
+            const email = document.getElementById('ownerEmail').value;
+            const pwd = document.getElementById('ownerPassword').value;
+            const pwdConfirm = document.getElementById('ownerPasswordConfirm').value;
+            
+            if (!email || !pwd || !pwdConfirm) {
+                alert('الرجاء ملء جميع الحقول');
+                return;
+            }
+            if (pwd !== pwdConfirm) {
+                alert('كلمات المرور غير متطابقة');
+                return;
+            }
+            appState.settings.owner = { email, password: pwd };
+        } else if (step === 2) {
+            const shifts = collectShifts();
+            if (shifts.length === 0 || shifts.some(s => !s.name || !s.startTime || !s.endTime)) {
+                alert('الرجاء ملء بيانات جميع الورديات');
+                return;
+            }
+            appState.settings.shiftTypes = shifts;
+
+            // Populate pumps count input
+            document.getElementById('pumpCount').onchange = function() {
+                const container = document.getElementById('pumpsContainer');
+                container.innerHTML = '';
+                for (let i = 0; i < this.value; i++) {
+                    const pumpHTML = `
+                        <div class="form-group">
+                            <label>اسم الطلمبة ${i + 1}</label>
+                            <input type="text" class="pump-name" placeholder="مثال: الطلمبة 1">
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', pumpHTML);
+                }
+            };
+        } else if (step === 3) {
+            const initialCounter = document.getElementById('initialCounter').value;
+            const pumps = [];
+            document.querySelectorAll('.pump-name').forEach(input => {
+                pumps.push({ name: input.value });
+            });
+            
+            if (!initialCounter || pumps.length === 0 || pumps.some(p => !p.name)) {
+                alert('الرجاء ملء جميع البيانات');
+                return;
+            }
+            
+            appState.settings.initialCounter = parseFloat(initialCounter);
+            appState.settings.pumps = pumps;
+        }
+
+        document.querySelector(`#step${step}`).classList.remove('active');
+        document.querySelector(`#step${step + 1}`).classList.add('active');
+        updateWizardProgress((step) / 4 * 100);
+    }
+
+    function completeSetup() {
+        const diesel = document.getElementById('dieselPrice').value;
+        const benzine91 = document.getElementById('benzine91Price').value;
+        const benzine95 = document.getElementById('benzine95Price').value;
+
+        if (!diesel || !benzine91 || !benzine95) {
+            alert('الرجاء ملء جميع الأسعار');
+            return;
+        }
+
+        appState.settings.fuelPrices = {
+            diesel: parseFloat(diesel),
+            benzine91: parseFloat(benzine91),
+            benzine95: parseFloat(benzine95)
+        };
+
+        saveToStorage();
+        closeModal('setupModal');
+        openModal('loginModal');
+    }
+
+    // ============= AUTHENTICATION =============
+    function handleLogin() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        if (email === appState.settings.owner.email && password === appState.settings.owner.password) {
+            appState.user = { email, role: 'owner' };
+            saveToStorage();
+            closeModal('loginModal');
+            updateAllPages();
+        } else {
+            alert('بريد أو كلمة مرور غير صحيحة');
+        }
+    }
+
+    // ============= PAGE NAVIGATION =============
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        event.target.closest('.nav-item').classList.add('active');
+
+        // Update content
+        if (pageId === 'homePage') updateHomePage();
+        else if (pageId === 'countersPage') updateCountersPage();
+        else if (pageId === 'logPage') updateLogPage();
+        else if (pageId === 'inventoryPage') updateInventoryPage();
+        else if (pageId === 'realtimePage') updateRealtimePage();
+        else if (pageId === 'supplyPage') updateSupplyPage();
+        else if (pageId === 'reportsPage') updateReportsPage();
+        else if (pageId === 'settingsPage') updateSettingsPage();
+    }
+
+    // ============= SHIFT MANAGEMENT =============
+    function openShiftEntryModal() {
+        const select = document.getElementById('shiftSelect');
+        select.innerHTML = '';
+        appState.settings.shiftTypes.forEach(shift => {
+            const option = document.createElement('option');
+            option.value = shift.name;
+            option.textContent = `${shift.name} (${shift.startTime} - ${shift.endTime})`;
+            select.appendChild(option);
+        });
+        openModal('shiftEntryModal');
+    }
+
+    function startShift() {
+        const date = document.getElementById('shiftDate').value;
+        const shiftName = document.getElementById('shiftSelect').value;
+        
+        if (!date || !shiftName) {
+            alert('الرجاء تحديد التاريخ والوردية');
+            return;
+        }
+
+        const shift = appState.settings.shiftTypes.find(s => s.name === shiftName);
+        appState.currentShift = {
+            id: Date.now(),
+            date: date,
+            shiftName: shiftName,
+            shiftType: shift,
+            counters: {},
+            grid: 0,
+            invoices: 0,
+            refunded: 0
+        };
+
+        // Create counter entry fields
+        let counterHTML = '';
+        appState.settings.pumps.forEach((pump, idx) => {
+            counterHTML += `
+                <div class="form-group">
+                    <label>${pump.name} - العداد الافتتاحي</label>
+                    <input type="number" class="counter-opening" data-pump="${idx}" step="0.01" readonly value="${appState.settings.initialCounter}">
+                </div>
+                <div class="form-group">
+                    <label>${pump.name} - العداد الاختتامي</label>
+                    <input type="number" class="counter-closing" data-pump="${idx}" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>${pump.name} - الاستهلاك</label>
+                    <input type="number" class="counter-consumption" data-pump="${idx}" step="0.01" readonly>
+                </div>
+                <hr style="margin: 15px 0; border: none; border-top: 1px solid var(--border-color);">
+            `;
+        });
+
+        document.getElementById('counterFields').innerHTML = counterHTML;
+
+        // Add event listeners for consumption calculation
+        document.querySelectorAll('.counter-closing').forEach(input => {
+            input.addEventListener('change', calculateConsumption);
+        });
+
+        // Calculate cash on input changes
+        ['gridTotal', 'invoiceTotal', 'refundedAmount'].forEach(id => {
+            if (document.getElementById(id)) {
+                document.getElementById(id).addEventListener('change', calculateCash);
+            }
+        });
+
+        closeModal('shiftEntryModal');
+        openModal('counterEntryModal');
+    }
+
+    function calculateConsumption(e) {
+        const closing = parseFloat(e.target.value) || 0;
+        const pump = e.target.dataset.pump;
+        const opening = parseFloat(document.querySelector(`.counter-opening[data-pump="${pump}"]`).value) || 0;
+        const consumption = closing - opening;
+        
+        document.querySelector(`.counter-consumption[data-pump="${pump}"]`).value = consumption.toFixed(2);
+    }
+
+    function calculateCash() {
+        const grid = parseFloat(document.getElementById('gridTotal').value) || 0;
+        const invoices = parseFloat(document.getElementById('invoiceTotal').value) || 0;
+        const refunded = parseFloat(document.getElementById('refundedAmount').value) || 0;
+        
+        const totalRevenue = grid + invoices + refunded;
+        const cash = totalRevenue;
+        
+        document.getElementById('cashAmount').value = cash.toFixed(2);
+    }
+
+    function saveShiftData() {
+        // Collect counter data
+        const counters = {};
+        document.querySelectorAll('.counter-closing').forEach(input => {
+            const pump = input.dataset.pump;
+            const closing = parseFloat(input.value) || 0;
+            const opening = parseFloat(document.querySelector(`.counter-opening[data-pump="${pump}"]`).value) || 0;
+            const consumption = closing - opening;
+            
+            counters[pump] = {
+                opening: opening,
+                closing: closing,
+                consumption: consumption
+            };
+        });
+
+        appState.currentShift.counters = counters;
+        appState.currentShift.grid = parseFloat(document.getElementById('gridTotal').value) || 0;
+        appState.currentShift.invoices = parseFloat(document.getElementById('invoiceTotal').value) || 0;
+        appState.currentShift.refunded = parseFloat(document.getElementById('refundedAmount').value) || 0;
+        appState.currentShift.cash = parseFloat(document.getElementById('cashAmount').value) || 0;
+
+        // Add date info
+        const dateObj = new Date(appState.currentShift.date + 'T00:00:00');
+        appState.currentShift.dayName = getArabicDayName(dateObj);
+        appState.currentShift.hijriDate = getHijriDate(dateObj);
+
+        appState.shifts.push(appState.currentShift);
+        saveToStorage();
+
+        closeModal('counterEntryModal');
+        alert('تم حفظ الوردية بنجاح');
+        showPage('homePage');
+        updateAllPages();
+    }
+
+    // ============= DATE UTILITIES =============
+    function getArabicDayName(date) {
+        const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        return days[date.getDay()];
+    }
+
+    function getHijriDate(gregorianDate) {
+        // Simple Hijri conversion (approximate)
+        const g = gregorianDate.getFullYear();
+        const m = gregorianDate.getMonth() + 1;
+        const d = gregorianDate.getDate();
+
+        let h = Math.floor((g - 622) * 1.030684);
+        let h_date = h;
+
+        if (m < 3) h--;
+
+        return `${d}/${m}/${h}`;
+    }
+
+    function formatDate(dateStr, format = 'long') {
+        const date = new Date(dateStr + 'T00:00:00');
+        if (format === 'hijri') return getHijriDate(date);
+        if (format === 'day') return getArabicDayName(date);
+        return dateStr;
+    }
+
+    // ============= PAGE UPDATES =============
+    function updateHomePage() {
+        const content = document.getElementById('homeContent');
+        
+        if (appState.shifts.length === 0) {
+            content.innerHTML = '<div class="card"><p class="text-center">لا توجد ورديات مسجلة</p></div>';
+            return;
+        }
+
+        const lastShift = appState.shifts[appState.shifts.length - 1];
+        const totalConsumption = Object.values(lastShift.counters).reduce((sum, c) => sum + c.consumption, 0);
+        const inventoryLevel = appState.settings.initialCounter + (appState.counters.reduce((sum, c) => sum + c.quantity, 0) || 0) - totalConsumption;
+
+        let alertClass = '';
+        let alertMessage = '';
+        if (inventoryLevel < 10000) {
+            alertClass = 'alert-danger blink-alert';
+            alertMessage = `⚠️ تحذير: مستوى المخزون منخفض جداً (${inventoryLevel.toFixed(0)} لتر)`;
+        }
+
+        content.innerHTML = `
+            ${alertMessage ? `<div class="alert ${alertClass}"><div class="alert-icon">🔴</div>${alertMessage}</div>` : ''}
+            <div class="card">
+                <div class="card-header">آخر وردية</div>
+                <div class="shift-card-header">
+                    <div>
+                        <div class="shift-name">${lastShift.shiftName}</div>
+                        <div class="shift-date">${lastShift.date} - ${lastShift.dayName}</div>
+                        <div class="shift-hijri">التاريخ الهجري: ${lastShift.hijriDate}</div>
+                    </div>
+                </div>
+                <div class="shift-details">
+                    <div class="shift-detail">
+                        <div class="shift-detail-label">إجمالي الاستهلاك</div>
+                        <div class="shift-detail-value">${totalConsumption.toFixed(2)} لتر</div>
+                    </div>
+                    <div class="shift-detail">
+                        <div class="shift-detail-label">النقدي</div>
+                        <div class="shift-detail-value">${lastShift.cash.toFixed(2)}</div>
+                    </div>
+                    <div class="shift-detail">
+                        <div class="shift-detail-label">الشبكة</div>
+                        <div class="shift-detail-value">${lastShift.grid.toFixed(2)}</div>
+                    </div>
+                    <div class="shift-detail">
+                        <div class="shift-detail-label">الفواتير</div>
+                        <div class="shift-detail-value">${lastShift.invoices.toFixed(2)}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-title">📦 حالة المخزون</div>
+            <div class="stats-grid">
+                <div class="stat-box diesel">
+                    <div class="stat-label">ديزل</div>
+                    <div class="stat-value">${(inventoryLevel * 0.3).toFixed(0)}</div>
+                    <div class="stat-label" style="font-size: 10px; margin-top: 5px;">لتر</div>
+                </div>
+                <div class="stat-box benzine-91">
+                    <div class="stat-label">بنزين 91</div>
+                    <div class="stat-value">${(inventoryLevel * 0.35).toFixed(0)}</div>
+                    <div class="stat-label" style="font-size: 10px; margin-top: 5px;">لتر</div>
+                </div>
+                <div class="stat-box benzine-95">
+                    <div class="stat-label">بنزين 95</div>
+                    <div class="stat-value">${(inventoryLevel * 0.35).toFixed(0)}</div>
+                    <div class="stat-label" style="font-size: 10px; margin-top: 5px;">لتر</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function updateCountersPage() {
+        const content = document.getElementById('countersContent');
+        
+        if (appState.shifts.length === 0) {
+            content.innerHTML = '<div class="card"><p class="text-center">لا توجد قراءات عدادات</p></div>';
+            return;
+        }
+
+        let html = '<div class="table-responsive"><table>';
+        html += '<thead><tr><th>التاريخ</th><th>اليوم</th><th>الهجري</th><th>الوردية</th><th>الطلمبة</th><th>الافتتاحي</th><th>الاختتامي</th><th>الاستهلاك</th></tr></thead><tbody>';
+
+        appState.shifts.slice().reverse().forEach(shift => {
+            Object.entries(shift.counters).forEach(([pumpIdx, counter]) => {
+                html += `<tr>
+                    <td>${shift.date}</td>
+                    <td>${shift.dayName}</td>
+                    <td>${shift.hijriDate}</td>
+                    <td>${shift.shiftName}</td>
+                    <td>${appState.settings.pumps[pumpIdx].name}</td>
+                    <td>${counter.opening.toFixed(2)}</td>
+                    <td>${counter.closing.toFixed(2)}</td>
+                    <td>${counter.consumption.toFixed(2)}</td>
+                </tr>`;
+            });
+        });
+
+        html += '</tbody></table></div>';
+        content.innerHTML = html;
+    }
+
+    function updateLogPage() {
+        const content = document.getElementById('logContent');
+        
+        if (appState.shifts.length === 0) {
+            content.innerHTML = '<div class="card"><p class="text-center">لا توجد ورديات مسجلة</p></div>';
+            return;
+        }
+
+        let html = '';
+        appState.shifts.slice().reverse().forEach((shift, idx) => {
+            const totalConsumption = Object.values(shift.counters).reduce((sum, c) => sum + c.consumption, 0);
+            const totalRevenue = shift.grid + shift.invoices + shift.refunded;
+
+            html += `
+                <div class="shift-card" onclick="alert('الوردية: ${shift.shiftName}\\nالنقدي: ${shift.cash.toFixed(2)}\\nإجمالي الإيراد: ${totalRevenue.toFixed(2)}')">
+                    <div class="shift-card-header">
+                        <div>
+                            <div class="shift-name">${shift.shiftName}</div>
+                            <div class="shift-date">${shift.date} - ${shift.dayName}</div>
+                            <div class="shift-hijri">الهجري: ${shift.hijriDate}</div>
+                        </div>
+                    </div>
+                    <div class="shift-details">
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">الاستهلاك</div>
+                            <div class="shift-detail-value">${totalConsumption.toFixed(2)} لتر</div>
+                        </div>
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">النقدي</div>
+                            <div class="shift-detail-value">${shift.cash.toFixed(2)}</div>
+                        </div>
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">الإيراد</div>
+                            <div class="shift-detail-value">${totalRevenue.toFixed(2)}</div>
+                        </div>
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">الحالة</div>
+                            <div class="shift-detail-value">✓ مكتملة</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        content.innerHTML = html;
+    }
+
+    function updateInventoryPage() {
+        const content = document.getElementById('inventoryContent');
+        
+        const lastShift = appState.shifts.length > 0 ? appState.shifts[appState.shifts.length - 1] : null;
+        const totalConsumption = lastShift ? Object.values(lastShift.counters).reduce((sum, c) => sum + c.consumption, 0) : 0;
+        const totalSupply = appState.counters.reduce((sum, c) => sum + c.quantity, 0);
+        const currentLevel = appState.settings.initialCounter + totalSupply - totalConsumption;
+        const daysRemaining = (currentLevel / totalConsumption).toFixed(1) || 0;
+
+        content.innerHTML = `
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">المستوى الحالي</div>
+                    <div class="stat-value">${currentLevel.toFixed(0)}</div>
+                    <div class="stat-label" style="font-size: 10px; margin-top: 5px;">لتر</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">الأيام المتبقية</div>
+                    <div class="stat-value">${daysRemaining}</div>
+                    <div class="stat-label" style="font-size: 10px; margin-top: 5px;">يوم</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">آخر استهلاك</div>
+                    <div class="stat-value">${totalConsumption.toFixed(0)}</div>
+                    <div class="stat-label" style="font-size: 10px; margin-top: 5px;">لتر</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">توزيع المخزون</div>
+                <div class="stats-grid">
+                    <div class="stat-box diesel">
+                        <div class="stat-label">ديزل</div>
+                        <div class="stat-value">${(currentLevel * 0.3).toFixed(0)}</div>
+                    </div>
+                    <div class="stat-box benzine-91">
+                        <div class="stat-label">بنزين 91</div>
+                        <div class="stat-value">${(currentLevel * 0.35).toFixed(0)}</div>
+                    </div>
+                    <div class="stat-box benzine-95">
+                        <div class="stat-label">بنزين 95</div>
+                        <div class="stat-value">${(currentLevel * 0.35).toFixed(0)}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function updateRealtimePage() {
+        const content = document.getElementById('realtimeContent');
+        
+        content.innerHTML = `
+            <div class="card">
+                <div class="card-header">مراقبة العدادات</div>
+                <p class="text-center" style="color: var(--text-secondary); margin: 15px 0;">هذا القسم يسمح بإدخال قراءات عدادات مؤقتة (لا تحفظ)</p>
+                <div id="realtimeCounters"></div>
+                <button class="btn btn-primary w-full mt-20" onclick="calculateReserve()">احسب الاحتياطي وأرسل للتوريد</button>
+            </div>
+        `;
+
+        let counterHTML = '';
+        appState.settings.pumps.forEach((pump, idx) => {
+            counterHTML += `
+                <div class="form-group">
+                    <label>${pump.name}</label>
+                    <input type="number" class="realtime-counter" data-pump="${idx}" step="0.01" placeholder="أدخل القراءة الحالية">
+                </div>
+            `;
+        });
+
+        document.getElementById('realtimeCounters').innerHTML = counterHTML;
+    }
+
+    function calculateReserve() {
+        const lastShift = appState.shifts[appState.shifts.length - 1];
+        if (!lastShift) {
+            alert('لا توجد ورديات مسجلة');
+            return;
+        }
+
+        const lastInventory = Object.values(lastShift.counters).reduce((sum, c) => sum + c.consumption, 0);
+        let currentConsumption = 0;
+
+        document.querySelectorAll('.realtime-counter').forEach(input => {
+            const current = parseFloat(input.value) || 0;
+            const pump = input.dataset.pump;
+            const lastReading = lastShift.counters[pump].closing;
+            currentConsumption += (lastReading - current);
+        });
+
+        const reserve = lastInventory - currentConsumption;
+        alert(`الاحتياطي المتبقي: ${reserve.toFixed(2)} لتر\n\nيمكنك إضافة توريد جديد من صفحة التوريد`);
+    }
+
+    function updateSupplyPage() {
+        const content = document.getElementById('supplyContent');
+        
+        content.innerHTML = `
+            <div class="card">
+                <div class="card-header">إضافة توريد جديد</div>
+                <div class="form-group">
+                    <label>نوع الوقود</label>
+                    <select id="supplyFuelType">
+                        <option value="diesel">ديزل</option>
+                        <option value="benzine91">بنزين 91</option>
+                        <option value="benzine95">بنزين 95</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>الكمية (لتر)</label>
+                    <input type="number" id="supplyQuantity" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>السائق</label>
+                    <input type="text" id="supplyDriver">
+                </div>
+                <div class="form-group">
+                    <label>الشاحنة</label>
+                    <input type="text" id="supplyTruck">
+                </div>
+                <div class="form-group">
+                    <label>الناقل</label>
+                    <input type="text" id="supplyTransporter">
+                </div>
+                <div class="form-group">
+                    <label>رقم الفاتورة</label>
+                    <input type="text" id="supplyInvoice">
+                </div>
+                <button class="btn btn-success w-full" onclick="addSupply()">حفظ التوريد</button>
+            </div>
+            <div class="section-title">سجل التوريدات</div>
+            <div id="supplyList"></div>
+        `;
+
+        updateSupplyList();
+    }
+
+    function addSupply() {
+        const fuelType = document.getElementById('supplyFuelType').value;
+        const quantity = parseFloat(document.getElementById('supplyQuantity').value);
+        const driver = document.getElementById('supplyDriver').value;
+        const truck = document.getElementById('supplyTruck').value;
+        const transporter = document.getElementById('supplyTransporter').value;
+        const invoice = document.getElementById('supplyInvoice').value;
+
+        if (!fuelType || !quantity || !driver || !truck || !transporter || !invoice) {
+            alert('الرجاء ملء جميع الحقول');
+            return;
+        }
+
+        appState.counters.push({
+            id: Date.now(),
+            date: new Date().toISOString().split('T')[0],
+            fuelType: fuelType,
+            quantity: quantity,
+            driver: driver,
+            truck: truck,
+            transporter: transporter,
+            invoice: invoice
+        });
+
+        saveToStorage();
+        document.getElementById('supplyFuelType').value = 'diesel';
+        document.getElementById('supplyQuantity').value = '';
+        document.getElementById('supplyDriver').value = '';
+        document.getElementById('supplyTruck').value = '';
+        document.getElementById('supplyTransporter').value = '';
+        document.getElementById('supplyInvoice').value = '';
+
+        alert('تم حفظ التوريد بنجاح');
+        updateSupplyList();
+    }
+
+    function updateSupplyList() {
+        const list = document.getElementById('supplyList');
+        if (!appState.counters || appState.counters.length === 0) {
+            list.innerHTML = '<div class="card"><p class="text-center">لا توجد توريدات مسجلة</p></div>';
+            return;
+        }
+
+        let html = '';
+        appState.counters.slice().reverse().forEach(supply => {
+            html += `
+                <div class="shift-card">
+                    <div class="shift-card-header">
+                        <div>
+                            <div class="shift-name">${supply.fuelType}</div>
+                            <div class="shift-date">${supply.date}</div>
+                        </div>
+                    </div>
+                    <div class="shift-details">
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">الكمية</div>
+                            <div class="shift-detail-value">${supply.quantity.toFixed(2)} لتر</div>
+                        </div>
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">السائق</div>
+                            <div class="shift-detail-value">${supply.driver}</div>
+                        </div>
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">الشاحنة</div>
+                            <div class="shift-detail-value">${supply.truck}</div>
+                        </div>
+                        <div class="shift-detail">
+                            <div class="shift-detail-label">الفاتورة</div>
+                            <div class="shift-detail-value">${supply.invoice}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        list.innerHTML = html;
+    }
+
+    function updateReportsPage() {
+        const content = document.getElementById('reportsContent');
+        
+        content.innerHTML = `
+            <div class="card">
+                <div class="card-header">نوع التقرير</div>
+                <div class="grid-2">
+                    <button class="btn btn-secondary" onclick="generateReport('daily')">يومي</button>
+                    <button class="btn btn-secondary" onclick="generateReport('weekly')">أسبوعي</button>
+                    <button class="btn btn-secondary" onclick="generateReport('monthly')">شهري</button>
+                    <button class="btn btn-secondary" onclick="generateReport('custom')">مخصص</button>
+                </div>
+            </div>
+            <div id="reportContent"></div>
+        `;
+    }
+
+    function generateReport(type) {
+        let shifts = appState.shifts;
+        const reportContent = document.getElementById('reportContent');
+
+        if (type === 'daily') {
+            shifts = shifts.filter(s => s.date === new Date().toISOString().split('T')[0]);
+        } else if (type === 'weekly') {
+            const today = new Date();
+            const weekStart = new Date(today.setDate(today.getDate() - today.getDay()));
+            shifts = shifts.filter(s => new Date(s.date) >= weekStart);
+        } else if (type === 'monthly') {
+            const today = new Date();
+            const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            shifts = shifts.filter(s => new Date(s.date) >= monthStart);
+        }
+
+        let totalRevenue = 0;
+        let totalConsumption = 0;
+        let totalCash = 0;
+
+        shifts.forEach(shift => {
+            totalRevenue += (shift.grid + shift.invoices + shift.refunded);
+            totalConsumption += Object.values(shift.counters).reduce((sum, c) => sum + c.consumption, 0);
+            totalCash += shift.cash;
+        });
+
+        reportContent.innerHTML = `
+            <div class="card">
+                <div class="card-header">ملخص التقرير</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">إجمالي الإيراد</div>
+                        <div class="stat-value">${totalRevenue.toFixed(2)}</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">إجمالي الاستهلاك</div>
+                        <div class="stat-value">${totalConsumption.toFixed(0)}</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">إجمالي النقدي</div>
+                        <div class="stat-value">${totalCash.toFixed(2)}</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary w-full mt-20" onclick="exportReportPDF('${type}')">تصدير PDF</button>
+            </div>
+        `;
+    }
+
+    function exportReportPDF(type) {
+        window.print();
+    }
+
+    function updateSettingsPage() {
+        const content = document.getElementById('settingsContent');
+        
+        content.innerHTML = `
+            <div class="card">
+                <div class="card-header">إدارة الأسعار</div>
+                <div class="form-group">
+                    <label>سعر الديزل</label>
+                    <input type="number" id="settingsDiesel" step="0.01" value="${appState.settings.fuelPrices.diesel}">
+                </div>
+                <div class="form-group">
+                    <label>سعر البنزين 91</label>
+                    <input type="number" id="settingsBenzine91" step="0.01" value="${appState.settings.fuelPrices.benzine91}">
+                </div>
+                <div class="form-group">
+                    <label>سعر البنزين 95</label>
+                    <input type="number" id="settingsBenzine95" step="0.01" value="${appState.settings.fuelPrices.benzine95}">
+                </div>
+                <button class="btn btn-primary w-full" onclick="updatePrices()">حفظ الأسعار</button>
+            </div>
+            <div class="card">
+                <div class="card-header">خيارات متقدمة</div>
+                <button class="btn btn-danger w-full" onclick="factoryReset()">⚠️ ضبط المصنع (حذف جميع البيانات)</button>
+            </div>
+        `;
+    }
+
+    function updatePrices() {
+        appState.settings.fuelPrices.diesel = parseFloat(document.getElementById('settingsDiesel').value);
+        appState.settings.fuelPrices.benzine91 = parseFloat(document.getElementById('settingsBenzine91').value);
+        appState.settings.fuelPrices.benzine95 = parseFloat(document.getElementById('settingsBenzine95').value);
+        
+        saveToStorage();
+        alert('تم تحديث الأسعار بنجاح');
+    }
+
+    function updateAllPages() {
+        updateHomePage();
+        updateCountersPage();
+        updateLogPage();
+        updateInventoryPage();
+        updateRealtimePage();
+        updateSupplyPage();
+        updateReportsPage();
+        updateSettingsPage();
+    }
+
+    // Initialize app on load
+    document.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('beforeunload', saveToStorage);
+</script>
+
+</body>
+</html>
